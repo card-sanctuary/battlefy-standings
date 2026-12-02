@@ -1,17 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <title>Home</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <!--
-      Need a visual blank slate?
-      Remove all code in `styles.css`!
-    -->
-    <link rel="stylesheet" href="styles.css" />
-    <script type="module" src="script.js"></script>
-  </head>
-  <body>
-    <iframe src="https://battlefy.com/embeds/6ad447353e21d30019d0267f/stage/6ad44852fa5c760019f389a4/standings" title="" width="100%" height="1080" scrolling="yes" frameborder="0"></iframe>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battlefy Standings Overlay</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="chrome-only">
+      <h1>Battlefy Standings Formatter</h1>
+      <p class="subtitle">Paste a Battlefy embed URL, iframe code, or tournament link—or pass <code>?url=</code> / <code>?stage=</code> in the page URL.</p>
+    </header>
+
+    <div class="card chrome-only">
+      <div class="input-group">
+        <input
+          type="text"
+          id="urlInput"
+          placeholder="https://battlefy.com/embeds/teams/65a.../stage/65b... or full <iframe> tag"
+        />
+        <button id="loadBtn" type="button">Load Standings</button>
+      </div>
+      <div id="statusMsg" class="status"></div>
+
+      <div id="fallbackBox" class="fallback-box hidden">
+        <p class="fallback-hint">
+          <strong>Direct fetch blocked by browser CORS policy.</strong> Open
+          <a id="apiDirectLink" href="#" target="_blank" rel="noopener noreferrer">this API link</a>,
+          copy all text, and paste it below:
+        </p>
+        <textarea id="rawJsonInput" placeholder='[{"team": {"name": "Team A"}, "wins": 3, ...}]'></textarea>
+        <button id="parseJsonBtn" class="secondary" type="button">Render Pasted JSON</button>
+      </div>
+    </div>
+
+    <div id="resultsSection" class="hidden">
+      <div class="controls chrome-only">
+        <div class="controls-left">
+          <select id="stageSelect" class="hidden"></select>
+          <input type="text" id="searchInput" placeholder="Filter team name..." />
+        </div>
+        <div class="controls-right">
+          <label class="refresh-toggle">
+            <input type="checkbox" id="autoRefreshToggle" />
+            <span>Auto-refresh</span>
+          </label>
+          <select id="refreshIntervalSelect" aria-label="Refresh interval">
+            <option value="15000">15s</option>
+            <option value="30000" selected>30s</option>
+            <option value="60000">60s</option>
+          </select>
+          <button id="exportCsvBtn" class="secondary" type="button">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="rank">#</th>
+              <th data-sort="name">Team / Player</th>
+              <th data-sort="wins">Wins</th>
+              <th data-sort="losses">Losses</th>
+              <th data-sort="points">Points / Score</th>
+              <th data-sort="buchholz">Tiebreaker</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
 </html>
